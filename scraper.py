@@ -26,16 +26,12 @@ with open("laptopuri.csv", "w")as f:
             soup = BeautifulSoup(page.content(), "lxml")
             for card in soup.select("div.card-item.card-standard"):
                 link = card.select_one("a.card-v2-title")
-                nume = card.get("data-name")
+                nume = " ".join(card.get("data-name").split()[:6])
                 href = link.get("href")
 
                 pret = card.select_one(".card-v2-pricing .product-new-price").get_text(strip=True)
 
-                laptopuri.append((nume, href, pret))
-
-                writer.writerow([nume])
-                writer.writerow(["link", href])
-                writer.writerow(["pret", pret])
+                laptopuri.append([nume, href, pret, ""])  # "" = specificatiile, completate mai jos
 
             next_page = soup.select_one('#listing-paginator a[aria-label="Next"]')
             if next_page is None or not next_page.get("href", "").startswith("/"):
@@ -48,6 +44,31 @@ with open("laptopuri.csv", "w")as f:
                 break
             nr_pagina += 1
             page.wait_for_timeout(2000)
+
+        # ------------------------
+        # Extragere de specificatii:
+        # for the sake of it
+        # promptul pentru gemini ar fi avut 2000cuvinte
+        # ------------------------
+        for i, laptop in enumerate(laptopuri, 1):
+            print(i, "/", len(laptopuri), laptop[0])
+            page.goto(laptop[1], wait_until="domcontentloaded", timeout=30000)
+            soup = BeautifulSoup(page.content(), "lxml")
+            specificatii = []
+            for rand in soup.select("#specifications-body table.specifications-table tr"):
+                celule = rand.find_all("td")
+                if len(celule) == 2:
+                    cheie = celule[0].get_text(" ", strip=True)
+                    valoare = celule[1].get_text(" ", strip=True)
+                    specificatii.append(f"{cheie}: {valoare}")
+            laptop[3] = "; ".join(specificatii)
+            page.wait_for_timeout(2000)
+
+    for nume, href, pret, specificatii in laptopuri:
+        writer.writerow([nume])
+        writer.writerow(["link", href])
+        writer.writerow(["pret", pret])
+        writer.writerow(["specificatii", specificatii])
 
 print(len(laptopuri), "laptopuri")
 

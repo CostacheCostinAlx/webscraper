@@ -8,10 +8,21 @@
 ## Pros:
 - face cautarea mult mai simpla
 - ajuta la compararea rezultatelor / analiza asupra datelor
+- Datele se updateaza de cate ori rulezi programul
 
 
 ## Cons:
 - Scraperul e cam hardcodat, adica daca se schimba ceva pe pagina e cam over
 - Unele pagini pot sa ti blocheze scaper ul / request urile ciudate, caz in care trebuie sa ti headere si sa impersonezi browsere reale (sa dai bypass)
-- Pentru site uri foarte mari , poate dura foarte mult timp => consuma resurse
-- 
+- Pentru un numar mare de date, poate dura foarte mult timp => consuma resurse
+
+
+##  Ce am facut si cum functioneaza:
+### Parsarea de informatii
+- am intrat pe emag si am verificat elementele HTML care ma intereseaza, am descoperit ca laptopurile sunt intr un card.item.card-standard. si am luat campul data-name
+- eventual am luat elementul html  din `id="specification-section"` din tabelul de specificatii de pe emag.Pentur asta a trebuit sa parcurg si linkurile, si playwrightul sa intre pe fiecare link
+- parsarea de pagini se face doar dupa elementul aria-label="Next". Adica scraper ul meu doar merge pe Next pana nu mai exista alta pagina
+
+
+### Partea de RAG
+- Sistemul, doar da un prompt cusotmizat catre gemini, in care sunt introduse toate laptopruile mele + promptul pe care il pune userul, astfel el incearca sa ia o decizie. datele si intrebarea nu sunt vectorizate, la un numar foarte mare de date nu ar functiona.
