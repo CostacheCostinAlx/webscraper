@@ -1,5 +1,3 @@
-# The holy trinity
-# - ruff? ceva? ramane sa vedem
 # - playwright(sau lord Have mercy) = e o librarie care iti deshchide unde chronium si iti parcurge toate paginile
 # - beautiful soup = se ocupa sa 
 import requests
@@ -8,51 +6,52 @@ from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 
 url = "https://www.emag.ro/search/laptop%205050?ref=effective_search"
-# Interesant, Emag lasa spatiile pe care le lasi in search bar si in URL ...
 
 # ------------------------
 # Parcurgerea paginilor
 # ------------------------
-pagini = []
 laptopuri = []
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=False) # Schimba in headless = true, HeadlessChrome!!!!
-    page = browser.new_page()
-    response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
-    print(response.status, page.url, page.title())
-    pagina_curenta = page.url
-    while pagina_curenta:
-        
-        html_content = page.content()
-        pagini.append((len(pagini) + 1, pagina_curenta, html_content))
-        print(len(pagini), pagina_curenta)
+with open("laptopuri.csv", "w")as f:
+    with sync_playwright() as p:
+        writer = csv.writer(f)
+        browser = p.chromium.launch(headless=False) # Schimba in headless = true, HeadlessChrome!!!!
+        page = browser.new_page()
+        response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        print(response.status, page.url, page.title())
+        pagina_curenta = page.url
+        nr_pagina = 1
+        while pagina_curenta:
+            print(nr_pagina, page.url)
+            soup = BeautifulSoup(page.content(), "lxml")
+            for card in soup.select("div.card-item.card-standard"):
+                link = card.select_one("a.card-v2-title")
+                nume = card.get("data-name")
+                href = link.get("href")
 
-        soup = BeautifulSoup(html_content, "lxml")
-        for card in soup.select("div.card-item.card-standard"):
-            link = card.select_one("a.card-v2-title")
-            laptopuri.append((card.get("data-name"), link.get("href") if link else ""))
-        next_page = soup.select_one('#listing-paginator a[aria-label="Next"]')
-        if next_page is None or not next_page.get("href", "").startswith("/"):
-            break
-        #href arata de tipul : /search/RTX5050+laptop/p2" etc]
-        # nextpage["nume_atribut"] , primit valoarea , basically un dictionar
-        page.goto("https://www.emag.ro" + next_page["href"], wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(2000)
-# ------------------------
-# Salvarea in CSV
-# ------------------------
-with open("laptopuri.csv", "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    for nume, href in laptopuri:
-        writer.writerow([nume])
-        writer.writerow(["link", href])
+                pret = card.select_one(".card-v2-pricing .product-new-price").get_text(strip=True)
+
+                laptopuri.append((nume, href, pret))
+
+                writer.writerow([nume])
+                writer.writerow(["link", href])
+                writer.writerow(["pret", pret])
+
+            next_page = soup.select_one('#listing-paginator a[aria-label="Next"]')
+            if next_page is None or not next_page.get("href", "").startswith("/"):
+                break
+            #href arata de tipul : /search/RTX5050+laptop/p2" etc]
+            
+            response = page.goto("https://www.emag.ro" + next_page["href"], wait_until="domcontentloaded", timeout=30000)
+            if response.status != 200:
+                print("Problema la:", page.url, "status: ", response.status)
+                break
+            nr_pagina += 1
+            page.wait_for_timeout(2000)
 
 print(len(laptopuri), "laptopuri")
-print(laptopuri[:5])
 
-
-# -- Demo cu requests
+# -- Requests:
 #res = requests.get(url)
 #print(res.text[:1000])
 # ---
