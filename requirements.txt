@@ -8,5 +8,6 @@ jupyterlab>=4.0
 # Optional: semantic search (Part 4.4) - downloads a ~90 MB model on first run
 sentence-transformers>=3.0
 # Optional: JavaScript rendering demo (Part 3.2) - then run: playwright install chromium
-# playwright>=1.45
+playwright>=1.45
 curl_cffi
+google-genai>=1.0

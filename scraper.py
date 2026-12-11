@@ -12,7 +12,7 @@ url = "https://www.emag.ro/search/laptop%205050?ref=effective_search"
 # ------------------------
 laptopuri = []
 
-with open("laptopuri.csv", "w")as f:
+with open("laptopuri.csv", "w", newline="", encoding="utf-8") as f:
     with sync_playwright() as p:
         writer = csv.writer(f)
         browser = p.chromium.launch(headless=False) # Schimba in headless = true, HeadlessChrome!!!!
@@ -26,10 +26,13 @@ with open("laptopuri.csv", "w")as f:
             soup = BeautifulSoup(page.content(), "lxml")
             for card in soup.select("div.card-item.card-standard"):
                 link = card.select_one("a.card-v2-title")
-                nume = " ".join(card.get("data-name").split()[:6])
+                pret = card.select_one(".card-v2-pricing .product-new-price")
+                if link is None or pret is None:  # produsele indisponibile nu au pret
+                    continue
+                nume = " ".join(card.get("data-name").split())
                 href = link.get("href")
 
-                pret = card.select_one(".card-v2-pricing .product-new-price").get_text(strip=True)
+                pret = pret.get_text(strip=True)
 
                 laptopuri.append([nume, href, pret, ""])  # "" = specificatiile, completate mai jos
 
@@ -51,7 +54,7 @@ with open("laptopuri.csv", "w")as f:
         # promptul pentru gemini ar fi avut 2000cuvinte
         # ------------------------
         for i, laptop in enumerate(laptopuri, 1):
-            print(i, "/", len(laptopuri), laptop[0])
+            print(i, "/", len(laptopuri))
             page.goto(laptop[1], wait_until="domcontentloaded", timeout=30000)
             soup = BeautifulSoup(page.content(), "lxml")
             specificatii = []

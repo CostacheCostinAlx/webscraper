@@ -18,11 +18,12 @@
 
 
 ##  Ce am facut si cum functioneaza:
-### Parsarea de informatii
+### Parsarea de informatii WIP
 - am intrat pe emag si am verificat elementele HTML care ma intereseaza, am descoperit ca laptopurile sunt intr un card.item.card-standard. si am luat campul data-name
 - eventual am luat elementul html  din `id="specification-section"` din tabelul de specificatii de pe emag.Pentur asta a trebuit sa parcurg si linkurile, si playwrightul sa intre pe fiecare link
+- Mai intai ia laptopurile apoi intra separata pe fiecare si ia datele
 - parsarea de pagini se face doar dupa elementul aria-label="Next". Adica scraper ul meu doar merge pe Next pana nu mai exista alta pagina
 
+### Partea de RAG WIP
+- Sistemul, doar da un prompt customizat catre gemini, in care sunt introduse toate laptopurile mele + promptul pe care il pune userul, astfel el incearca sa ia o decizie. datele si intrebarea nu sunt vectorizate, la un numar foarte mare de date nu ar functiona bine.
 
-### Partea de RAG
-- Sistemul, doar da un prompt cusotmizat catre gemini, in care sunt introduse toate laptopruile mele + promptul pe care il pune userul, astfel el incearca sa ia o decizie. datele si intrebarea nu sunt vectorizate, la un numar foarte mare de date nu ar functiona.

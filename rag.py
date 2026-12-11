@@ -5,7 +5,7 @@ from google import genai # Gemini
 
 #flash
 MODEL = "gemini-3.5-flash-lite"
-env_file = Path(__file__).with_name(".env") #iau fisierul .env
+env_file = Path(__file__).with_name(".env") # ia fisierul .env
 
 for line in env_file.read_text(encoding="utf-8").splitlines():
     key, sep, value = line.partition("=")
@@ -28,7 +28,7 @@ for row in rows:
         laptopuri.append(laptop)
         continue
 
-    # rand de forma [eticheta, valoare], de exemplu ["pret", "2499"]
+    # rand de forma ["pret", "2499"]
     if laptop is not None:
         eticheta = row[0]
         valoare = row[1]
@@ -39,7 +39,7 @@ context = "\n".join(f"- {l['nume']} | {l['pret']} | {l['link']} | {l['specificat
 
 intrebare = input("Intrebare: ")
 prompt = f"""Raspunde doar pe baza laptopurilor de mai jos. Daca raspunsul nu se afla in lista,
- spune ca nu stii.
+spune ca nu stii.
 Cand recomanzi un laptop, scrie numele, pretul si linkul lui. {context}
 Intrebare: {intrebare}"""
 
